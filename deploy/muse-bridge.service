@@ -1,0 +1,27 @@
+# systemd サービスユニットテンプレート
+# deploy/install.sh によってプレースホルダ（__BRIDGE_USER__ / __BRIDGE_GROUP__ / __APP_DIR__）が
+# 実環境値へ置換され、/etc/systemd/system/muse-bridge.service へ配置されます。
+# 手動配置時は各 __...__ プレースホルダを環境に合わせて置換してください。
+
+[Unit]
+Description=Muse Notify MCP & REST Bridge (muse-notify-mcp)
+Wants=network-online.target musegadget.service
+After=network-online.target musegadget.service
+
+[Service]
+Type=simple
+User=__BRIDGE_USER__
+Group=__BRIDGE_GROUP__
+WorkingDirectory=__APP_DIR__
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=__APP_DIR__/.env
+ExecStart=__APP_DIR__/venv/bin/python -m muse_notify_mcp
+Restart=always
+RestartSec=5
+
+# セキュリティ強化（データディレクトリと musegadget.sock 以外の特権昇格を禁止）
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
